@@ -215,7 +215,7 @@ function buildEcosystemApps(): EcosystemApp[] {
   const trace = resolveAppUrl("VITE_ECOSYSTEM_TRACE_URL", "http://localhost:5174/portal", "https://trace.htfarm.vn/portal");
   const terra = resolveAppUrl("VITE_ECOSYSTEM_TERRA_URL", "http://localhost:5178", "https://terra.htfarm.vn");
   const treecare = resolveAppUrl("VITE_ECOSYSTEM_TREECARE_URL", "http://localhost:5176", "https://treecare.htfarm.vn");
-  const sales = resolveAppUrl("VITE_ECOSYSTEM_SALES_URL", "http://localhost:5179", "https://htfarm.vn");
+  const sales = resolveAppUrl("VITE_ECOSYSTEM_SALES_URL", "http://localhost:5179/admin/", "https://htfarm.vn/admin/");
 
   return [
     {
