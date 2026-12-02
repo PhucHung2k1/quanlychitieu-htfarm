@@ -17,16 +17,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { sub: string; username: string }) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: { id: true, username: true, fullName: true },
-    });
-
-    if (!user) {
-      throw new UnauthorizedException('Người dùng không tồn tại hoặc phiên đăng nhập đã hết hạn');
-    }
-
-    return user;
+  async validate(payload: { sub: string; username: string; tokenVersion?: number; coreSessionId?: string }) {
+    return {
+      id: payload.sub,
+      sub: payload.sub,
+      username: payload.username,
+      tokenVersion: payload.tokenVersion,
+      coreSessionId: payload.coreSessionId,
+    };
   }
 }

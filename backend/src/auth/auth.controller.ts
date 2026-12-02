@@ -12,6 +12,11 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
+  @Post('sso-exchange')
+  async ssoExchange(@Body() body: { coreAccessToken?: string }) {
+    return this.authService.ssoExchange(body?.coreAccessToken ?? '');
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get('me')
   getProfile(@Request() req: any) {

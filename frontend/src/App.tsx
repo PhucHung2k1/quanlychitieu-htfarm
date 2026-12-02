@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
+import { EcosystemSwitcher } from './components/EcosystemSwitcher';
 import { SummaryCards } from './components/SummaryCards';
 import { TransactionTable } from './components/TransactionTable';
 import { AnalyticsPage } from './components/AnalyticsPage';
@@ -191,21 +192,34 @@ export function App() {
     setActiveBillIndex(0);
   };
 
-  // Check login session on mount
+  // Check login session on mount (with Core IAM SSO fallback)
   useEffect(() => {
-    try {
-      const token = localStorage.getItem('token');
-      const savedUser = localStorage.getItem('user');
-      if (token && savedUser) {
-        setCurrentUser(JSON.parse(savedUser));
+    const initAuth = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const savedUser = localStorage.getItem('user');
+        if (token && savedUser) {
+          const me = await authService.getMe();
+          localStorage.setItem('user', JSON.stringify(me));
+          setCurrentUser(me);
+        } else {
+          const sso = await authService.trySsoLogin();
+          if (sso?.accessToken && sso?.user) {
+            localStorage.setItem('token', sso.accessToken);
+            localStorage.setItem('user', JSON.stringify(sso.user));
+            setCurrentUser(sso.user);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to verify session:', e);
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setCurrentUser(null);
+      } finally {
+        setIsAuthChecking(false);
       }
-    } catch (e) {
-      console.error('Failed to parse saved user:', e);
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-    } finally {
-      setIsAuthChecking(false);
-    }
+    };
+    void initAuth();
   }, []);
 
   // Fetch metadata and data once user is logged in
@@ -265,6 +279,7 @@ export function App() {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    void authService.logout();
     setCurrentUser(null);
     navigate('/login');
   };
@@ -487,6 +502,8 @@ export function App() {
               <span className="hidden sm:inline">Thêm Giao Dịch</span>
               <span className="inline sm:hidden">Thêm</span>
             </Button>
+
+            <EcosystemSwitcher currentAppId="finance" />
           </div>
         </header>
 

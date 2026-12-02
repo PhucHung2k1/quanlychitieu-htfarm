@@ -36,10 +36,61 @@ api.interceptors.response.use(
   },
 );
 
+const CORE_IAM_URL = (
+  import.meta.env.VITE_CORE_IAM_URL ||
+  (window.location.hostname === 'htfarm.vn' || window.location.hostname.endsWith('.htfarm.vn')
+    ? 'https://api.htfarm.vn/api/v1'
+    : 'http://localhost:3112/api/v1')
+).replace(/\/+$/, '');
+
 export const authService = {
   login: async (username: string, password: string): Promise<{ accessToken: string; user: User }> => {
+    try {
+      const coreRes = await fetch(`${CORE_IAM_URL}/auth/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      if (coreRes.ok) {
+        const coreJson = await coreRes.json();
+        const coreToken = coreJson?.data?.accessToken || coreJson?.accessToken;
+        if (coreToken) {
+          const exRes = await api.post('/auth/sso-exchange', { coreAccessToken: coreToken });
+          return exRes.data;
+        }
+      }
+    } catch {
+      // Fallback to Chi Tieu backend Core IAM login
+    }
     const res = await api.post('/auth/login', { username, password });
     return res.data;
+  },
+  trySsoLogin: async (): Promise<{ accessToken: string; user: User } | null> => {
+    try {
+      const res = await fetch(`${CORE_IAM_URL}/auth/sso/session`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const coreToken = json?.data?.accessToken || json?.accessToken;
+      if (!coreToken) return null;
+      const exRes = await api.post('/auth/sso-exchange', { coreAccessToken: coreToken });
+      return exRes.data;
+    } catch {
+      return null;
+    }
+  },
+  logout: async (): Promise<void> => {
+    try {
+      await fetch(`${CORE_IAM_URL}/auth/sso/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      // Ignore cross-origin logout error
+    }
   },
   getMe: async (): Promise<User> => {
     const res = await api.get('/auth/me');

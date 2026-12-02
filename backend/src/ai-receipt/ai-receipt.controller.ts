@@ -11,10 +11,11 @@ import { memoryStorage } from 'multer';
 import { extname } from 'path';
 import { AiReceiptService } from './ai-receipt.service';
 import { StorageService } from '../storage/storage.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard, RequireFinancePermissions } from '../auth/jwt-auth.guard';
 
 @Controller('ai')
 @UseGuards(JwtAuthGuard)
+@RequireFinancePermissions('chitieu.manage')
 export class AiReceiptController {
   constructor(
     private aiReceiptService: AiReceiptService,

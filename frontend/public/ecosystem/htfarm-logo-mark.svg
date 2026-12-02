@@ -1,0 +1,57 @@
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sqBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F0FDF4" />
+    </linearGradient>
+    <linearGradient id="sqGradH" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803D" />
+      <stop offset="100%" stop-color="#0F5128" />
+    </linearGradient>
+    <linearGradient id="sqGradT" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22C55E" />
+      <stop offset="100%" stop-color="#16A34A" />
+    </linearGradient>
+    <linearGradient id="sqGradLeaf" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#16A34A" />
+      <stop offset="60%" stop-color="#22C55E" />
+      <stop offset="100%" stop-color="#86EFAC" />
+    </linearGradient>
+    <linearGradient id="sqGradLeaf2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#15803D" />
+      <stop offset="100%" stop-color="#4ADE80" />
+    </linearGradient>
+    <filter id="shadowLight" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#14532D" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base -->
+  <rect width="100" height="100" rx="24" fill="url(#sqBg)" stroke="#DCFCE7" stroke-width="1.5" />
+  <rect x="2" y="2" width="96" height="96" rx="22" stroke="#86EFAC" stroke-width="0.75" stroke-opacity="0.3" fill="none" />
+  
+  <g transform="translate(14, 12) scale(0.72)" filter="url(#shadowLight)">
+    <!-- Top Large Leaf -->
+    <path d="M50 48C45 32 30 18 12 12C12 28 22 44 38 48C43 49 48 49 50 48Z" fill="url(#sqGradLeaf)" />
+    <path d="M12 12C28 24 38 36 50 48" stroke="#DCFCE7" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.8" />
+    
+    <!-- Top Right Leaf -->
+    <path d="M50 44C56 32 68 22 84 18C82 32 72 42 58 46C54 47 51 46 50 44Z" fill="url(#sqGradLeaf2)" />
+    
+    <!-- Lower Left Little Leaf -->
+    <path d="M46 54C38 48 26 48 18 52C22 62 32 64 42 58L46 54Z" fill="url(#sqGradLeaf)" />
+    
+    <!-- Left Leg of H -->
+    <path d="M14 42H26V74C26 84 21 92 14 96V42Z" fill="url(#sqGradH)" />
+    
+    <!-- Bridge H-T & Trunk -->
+    <path d="M26 66C38 66 46 58 50 48C54 62 62 70 70 70H84C84 76 78 82 72 82C60 82 54 74 50 66C46 76 38 82 26 82V66Z" fill="url(#sqGradT)" />
+    
+    <!-- Right Leg of T -->
+    <path d="M58 42H86V54H74V96C66 92 62 84 62 74V54H58V42Z" fill="url(#sqGradH)" />
+    
+    <!-- Smart Bio/IoT Pulse Point -->
+    <circle cx="84" cy="18" r="3" fill="#22C55E" />
+    <circle cx="84" cy="18" r="5" stroke="#4ADE80" stroke-width="1" stroke-dasharray="2 2" />
+  </g>
+</svg>

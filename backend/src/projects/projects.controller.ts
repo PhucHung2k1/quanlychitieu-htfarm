@@ -1,9 +1,10 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard, RequireFinancePermissions } from '../auth/jwt-auth.guard';
 
 @Controller('meta')
 @UseGuards(JwtAuthGuard)
+@RequireFinancePermissions('chitieu.view')
 export class ProjectsController {
   constructor(private projectsService: ProjectsService) {}
 
