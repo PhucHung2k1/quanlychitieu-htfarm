@@ -12,8 +12,6 @@ import {
   BarChart3,
   Zap,
   Building2,
-  Check,
-  ChevronDown,
 } from 'lucide-react';
 
 interface LoginModalProps {
@@ -21,46 +19,19 @@ interface LoginModalProps {
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
-  const [username, setUsername] = useState('hunglp');
-  const [password, setPassword] = useState('123456');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<string>('hunglp');
   const [error, setError] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
 
-  const farmProfiles = [
-    {
-      id: 'hunglp',
-      name: 'Lưu Phúc Hưng',
-      role: 'Quản trị hệ thống',
-      initial: 'H',
-      avatarBg: 'bg-emerald-600',
-    },
-    {
-      id: 'chunhan',
-      name: 'Chú Nhãn',
-      role: 'Phụ trách Nông trại',
-      initial: 'N',
-      avatarBg: 'bg-blue-600',
-    },
-    {
-      id: 'ketoan',
-      name: 'Kế toán HT Farm',
-      role: 'Kế toán & Sổ sách',
-      initial: 'K',
-      avatarBg: 'bg-amber-600',
-    },
-  ];
-
-  const handleLogin = async (u?: string, p?: string) => {
-    const loginUser = u || username;
-    const loginPass = p || password;
+  const handleLogin = async () => {
     setLoading(true);
     setError('');
 
     try {
-      const res = await authService.login(loginUser, loginPass);
+      const res = await authService.login(username, password);
       localStorage.setItem('token', res.accessToken);
       localStorage.setItem('user', JSON.stringify(res.user));
       onLoginSuccess(res.user);
@@ -69,13 +40,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickSelect = (userId: string) => {
-    setSelectedUser(userId);
-    setUsername(userId);
-    setPassword('123456');
-    handleLogin(userId, '123456');
   };
 
   return (
@@ -166,62 +130,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
               </p>
             </div>
 
-            {/* Chọn tài khoản nhanh: HÀNG DỌC trên Mobile */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-800">
-                Chọn tài khoản nhanh
-              </label>
-              <div className="space-y-2">
-                {farmProfiles.map((p) => {
-                  const isSelected = selectedUser === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedUser(p.id);
-                        setUsername(p.id);
-                        setPassword('123456');
-                      }}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
-                        isSelected
-                          ? 'border-2 border-[#058a50] bg-emerald-50/70 shadow-xs ring-1 ring-[#058a50]/20'
-                          : 'border border-slate-200 bg-white hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs text-white shadow-xs shrink-0 ${p.avatarBg}`}
-                        >
-                          {p.initial}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-extrabold text-slate-900 text-xs leading-tight truncate">
-                            {p.name}
-                          </div>
-                          <div
-                            className={`text-[10px] mt-0.5 truncate ${
-                              isSelected ? 'text-[#058a50] font-semibold' : 'text-slate-400 font-medium'
-                            }`}
-                          >
-                            {p.role}
-                          </div>
-                        </div>
-                      </div>
-
-                      {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-[#058a50] text-white flex items-center justify-center text-xs font-bold shrink-0 ml-2">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
-                      ) : (
-                        <div className="w-5 h-5 rounded-full border border-slate-300 shrink-0 ml-2" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Error Banner nếu có */}
             {error && (
               <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center space-x-2 font-medium">
@@ -245,13 +153,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
                   <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
                     type="text"
+                    name="username"
+                    autoComplete="username"
                     value={username}
-                    onChange={(e) => {
-                      setUsername(e.target.value);
-                      setSelectedUser(e.target.value);
-                    }}
+                    onChange={(e) => setUsername(e.target.value)}
                     required
-                    placeholder="hunglp, chunhan, ketoan..."
+                    placeholder="Nhập tên đăng nhập"
                     className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#058a50] focus:border-[#058a50] focus:outline-none transition bg-slate-50/50 focus:bg-white text-slate-900"
                   />
                 </div>
@@ -265,6 +172,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -274,6 +183,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                     className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 focus:outline-none"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -472,65 +382,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
                 </div>
               </div>
 
-              {/* Chọn tài khoản nhanh: HÀNG NGANG trên Desktop (Hiển thị đầy đủ tên + chức vụ, không bị cắt ...) */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-800">
-                  Chọn tài khoản nhanh
-                </label>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {farmProfiles.map((p) => {
-                    const isSelected = selectedUser === p.id;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedUser(p.id);
-                          setUsername(p.id);
-                          setPassword('123456');
-                        }}
-                        className={`p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between h-[94px] ${
-                          isSelected
-                            ? 'border-2 border-[#058a50] bg-emerald-50/40 shadow-xs ring-1 ring-[#058a50]/20'
-                            : 'border border-slate-200 bg-white hover:bg-slate-50/80 hover:border-slate-300'
-                        }`}
-                      >
-                        {/* Hàng trên: Avatar và Trạng thái tick chọn */}
-                        <div className="flex items-center justify-between w-full">
-                          <div
-                            className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-xs text-white shadow-xs shrink-0 ${p.avatarBg}`}
-                          >
-                            {p.initial}
-                          </div>
-
-                          {isSelected ? (
-                            <div className="w-5 h-5 rounded-full bg-[#058a50] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                              <Check className="w-3 h-3 stroke-[3]" />
-                            </div>
-                          ) : (
-                            <div className="w-5 h-5 rounded-full border border-slate-300 shrink-0" />
-                          )}
-                        </div>
-
-                        {/* Hàng dưới: Họ tên và Chức vụ hiển thị đầy đủ, không bị ... */}
-                        <div className="w-full mt-1">
-                          <div className="font-extrabold text-slate-900 text-xs leading-tight whitespace-normal">
-                            {p.name}
-                          </div>
-                          <div
-                            className={`text-[10px] mt-0.5 leading-tight whitespace-normal ${
-                              isSelected ? 'text-[#058a50] font-semibold' : 'text-slate-400 font-medium'
-                            }`}
-                          >
-                            {p.role}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {error && (
                 <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center space-x-2 font-medium">
                   <span>{error}</span>
@@ -552,13 +403,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
                     <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                     <input
                       type="text"
+                      name="username"
+                      autoComplete="username"
                       value={username}
-                      onChange={(e) => {
-                        setUsername(e.target.value);
-                        setSelectedUser(e.target.value);
-                      }}
+                      onChange={(e) => setUsername(e.target.value)}
                       required
-                      placeholder="hunglp, chunhan, ketoan..."
+                      placeholder="Nhập tên đăng nhập"
                       className="w-full pl-9 pr-4 py-3 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#058a50] focus:border-[#058a50] focus:outline-none transition bg-white text-slate-900 placeholder:text-slate-400"
                     />
                   </div>
@@ -572,6 +422,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                     <input
                       type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
@@ -581,6 +433,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess }) => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                       className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 focus:outline-none"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
