@@ -26,6 +26,7 @@ interface SidebarProps {
   setSelectedTagId: (tagId: string) => void;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   tagCounts?: Record<string, number>;
@@ -43,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setSelectedTagId,
   isMobileOpen,
   onCloseMobile,
+  returnFocusRef,
   isCollapsed,
   onToggleCollapse: _onToggleCollapse,
   tagCounts = {},
@@ -51,6 +53,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const closeMobileAndFocus = () => {
+    onCloseMobile();
+    requestAnimationFrame(() => returnFocusRef?.current?.focus());
+  };
+  React.useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMobileAndFocus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileOpen]);
 
   const isAnalyticsActive =
     location.pathname.startsWith('/bao-cao') ||
@@ -113,7 +130,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* SIDEBAR CONTAINER */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 bg-white/95 backdrop-blur-md border-r border-slate-200/80 shadow-[1px_0_16px_rgba(0,0,0,0.03)] flex flex-col justify-between transition-all duration-300 ease-in-out lg:translate-x-0 ${
+        aria-label="Menu điều hướng chi tiêu"
+        className={`fixed top-0 bottom-0 left-0 z-50 bg-white/95 backdrop-blur-md border-r border-slate-200/80 shadow-[1px_0_16px_rgba(0,0,0,0.03)] flex flex-col justify-between transition-transform duration-200 ease-in-out lg:transition-[width,transform] lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0 shadow-2xl w-64' : '-translate-x-full lg:translate-x-0'
         } ${isCollapsed ? 'lg:w-20' : 'lg:w-64'}`}
       >
@@ -146,8 +164,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Nút đóng trên mobile */}
             <button
-              onClick={onCloseMobile}
-              className="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
+              type="button"
+              onClick={closeMobileAndFocus}
+              aria-label="Đóng menu"
+              className="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
             >
               <X className="w-5 h-5" />
             </button>

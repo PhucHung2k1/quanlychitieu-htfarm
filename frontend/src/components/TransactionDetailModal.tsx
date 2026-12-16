@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Transaction } from '../types';
 import { getImageUrl } from '../services/api';
 import {
@@ -133,6 +133,37 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   onDelete,
   onViewBill,
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const active = Boolean(isOpen && transaction);
+
+  useEffect(() => {
+    if (active) {
+      if (!returnFocusRef.current) {
+        returnFocusRef.current = document.activeElement as HTMLElement | null;
+      }
+      requestAnimationFrame(() => {
+        dialogRef.current?.focus();
+      });
+    } else if (returnFocusRef.current) {
+      const target = returnFocusRef.current;
+      returnFocusRef.current = null;
+      requestAnimationFrame(() => target.focus());
+    }
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active, onClose]);
+
   if (!isOpen || !transaction) return null;
 
   const isIncome = transaction.type === 'INCOME';
@@ -173,7 +204,14 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-10 flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tx-detail-modal-title"
+        tabIndex={-1}
+        className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-10 flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200 focus:outline-none"
+      >
         {/* Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-slate-50 via-white to-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-3">
@@ -188,7 +226,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-black text-slate-900 text-base leading-tight">
+                <h3 id="tx-detail-modal-title" className="font-black text-slate-900 text-base leading-tight">
                   Chi Tiết Giao Dịch & Hóa Đơn
                 </h3>
                 <Badge
@@ -214,7 +252,9 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng hộp thoại chi tiết giao dịch"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
             title="Đóng cửa sổ"
           >

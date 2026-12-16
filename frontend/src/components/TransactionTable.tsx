@@ -732,6 +732,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
                           size="icon"
                           onClick={() => setSelectedDetailTx(tx)}
                           title="Xem chi tiết hóa đơn & giao dịch"
+                          aria-label="Xem chi tiết hóa đơn & giao dịch"
                           className="h-7 w-7 text-slate-500 hover:text-[#0f766e] hover:bg-emerald-50 transition"
                         >
                           <Eye className="w-3.5 h-3.5" />

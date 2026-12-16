@@ -319,22 +319,37 @@ function buildEcosystemApps(): EcosystemApp[] {
 
 export function EcosystemSwitcher({
   currentAppId = "finance",
+  permissions,
   coreIamUrl,
 }: EcosystemSwitcherProps) {
   const [open, setOpen] = React.useState(false);
-  const [corePermissions, setCorePermissions] = React.useState<string[]>([]);
+  const [corePermissions, setCorePermissions] = React.useState<string[] | null>(null);
+  const [sessionState, setSessionState] = React.useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [retryNonce, setRetryNonce] = React.useState(0);
+  const lastValidPermissionsRef = React.useRef<string[] | null>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
 
   React.useEffect(() => {
     let active = true;
-    setCorePermissions([]);
     const iamUrl = resolveCoreIamUrl(coreIamUrl);
+    if (lastValidPermissionsRef.current === null) {
+      setSessionState("loading");
+    } else if (open) {
+      setSessionState((prev) => (prev === "error" ? "loading" : prev));
+    }
     fetch(`${iamUrl}/auth/sso/session`, { credentials: "include", cache: "no-store" })
       .then((res) => {
-        if (!res.ok) {
-          if (active) setCorePermissions([]);
+        if (res.status === 401 || res.status === 403) {
+          if (active) {
+            lastValidPermissionsRef.current = [];
+            setCorePermissions([]);
+            setSessionState("ready");
+          }
           return null;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP_${res.status}`);
         }
         return res.json();
       })
@@ -342,16 +357,20 @@ export function EcosystemSwitcher({
         if (!active || !data) return;
         const payload = data?.data ?? data;
         if (Array.isArray(payload?.permissions)) {
+          lastValidPermissionsRef.current = payload.permissions;
           setCorePermissions(payload.permissions);
         }
+        setSessionState("ready");
       })
       .catch(() => {
-        if (active) setCorePermissions([]);
+        if (active) {
+          setSessionState("error");
+        }
       });
     return () => {
       active = false;
     };
-  }, [coreIamUrl, open]);
+  }, [coreIamUrl, open, retryNonce]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -374,7 +393,8 @@ export function EcosystemSwitcher({
     };
   }, [open]);
 
-  const effectivePermissions = corePermissions;
+  const effectivePermissions = corePermissions ?? lastValidPermissionsRef.current ?? permissions ?? [];
+  const isInitialLoading = sessionState === "loading" && corePermissions === null && !(permissions && permissions.length > 0);
   const allApps = React.useMemo(() => buildEcosystemApps(), []);
   const visibleApps = React.useMemo(
     () =>
@@ -393,7 +413,7 @@ export function EcosystemSwitcher({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         aria-label="Hệ sinh thái HT FARM"
         title="Hệ sinh thái HT FARM"
         className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 ${
@@ -421,11 +441,31 @@ export function EcosystemSwitcher({
               </p>
             </div>
             <span className="rounded-full bg-emerald-50 border border-emerald-200/70 px-3 py-1 text-[11px] font-bold text-emerald-700 shrink-0">
-              {visibleApps.length} ứng dụng
+              {isInitialLoading ? "Đang tải..." : `${visibleApps.length} ứng dụng`}
             </span>
           </div>
 
           <div className="overflow-y-auto overscroll-contain p-3.5 sm:p-6">
+            {sessionState === "error" && (
+              <div
+                role="alert"
+                className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+              >
+                <span>Không tải được đầy đủ danh sách ứng dụng từ hệ thống xác thực.</span>
+                <button
+                  type="button"
+                  onClick={() => setRetryNonce((n) => n + 1)}
+                  className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                >
+                  Thử lại
+                </button>
+              </div>
+            )}
+            {isInitialLoading && (
+              <p className="mb-3 text-xs text-slate-500">
+                Đang kiểm tra quyền truy cập ứng dụng...
+              </p>
+            )}
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-x-5 sm:gap-y-3">
               {visibleApps.map((app) =>
                 app.id === currentAppId ? (

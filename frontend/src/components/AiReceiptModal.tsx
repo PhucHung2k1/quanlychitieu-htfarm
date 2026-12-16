@@ -33,6 +33,23 @@ export const AiReceiptModal: React.FC<AiReceiptModalProps> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (!returnFocusRef.current) {
+        returnFocusRef.current = document.activeElement as HTMLElement | null;
+      }
+      requestAnimationFrame(() => {
+        dialogRef.current?.focus();
+      });
+    } else if (returnFocusRef.current) {
+      const target = returnFocusRef.current;
+      returnFocusRef.current = null;
+      requestAnimationFrame(() => target.focus());
+    }
+  }, [isOpen]);
   const [billServerUrl, setBillServerUrl] = useState<string | null>(null);
   const [parsedData, setParsedData] = useState<AiParsedData | null>(null);
 
@@ -143,6 +160,18 @@ export const AiReceiptModal: React.FC<AiReceiptModalProps> = ({
     onClose();
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.activeElement?.closest('[role="listbox"]')) return;
+      e.preventDefault();
+      handleModalClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const handleSaveTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || Number(amount) <= 0) {
@@ -223,7 +252,14 @@ export const AiReceiptModal: React.FC<AiReceiptModalProps> = ({
       />
 
       {/* Modal Box */}
-      <div className="relative bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-10 border border-slate-100">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ai-receipt-modal-title"
+        tabIndex={-1}
+        className="relative bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-10 border border-slate-100 focus:outline-none"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-emerald-50 to-teal-50 shrink-0">
           <div className="flex items-center space-x-2.5">
@@ -231,14 +267,16 @@ export const AiReceiptModal: React.FC<AiReceiptModalProps> = ({
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base">Trợ Lý AI Bóc Tách Hóa Đơn</h3>
+              <h3 id="ai-receipt-modal-title" className="font-bold text-slate-900 text-base">Trợ Lý AI Bóc Tách Hóa Đơn</h3>
               <p className="text-xs text-slate-500">
                 Tự động nhận diện dữ liệu từ ảnh chụp hóa đơn / biên lai chuyển khoản ngân hàng
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={handleModalClose}
+            aria-label="Đóng hộp thoại quét hóa đơn AI"
             className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition"
           >
             <X className="w-5 h-5" />

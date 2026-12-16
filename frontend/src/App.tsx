@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { EcosystemSwitcher } from './components/EcosystemSwitcher';
@@ -62,6 +62,8 @@ export function App() {
     }
   };
 
+  const mobileMenuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const billReturnFocusRef = useRef<HTMLElement | null>(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     try {
@@ -183,6 +185,7 @@ export function App() {
 
   const handleOpenBill = (urlStr: string) => {
     if (!urlStr) return;
+    billReturnFocusRef.current = document.activeElement as HTMLElement | null;
     const urls = urlStr
       .split(',')
       .map((u) => u.trim())
@@ -191,6 +194,27 @@ export function App() {
     setViewingBillUrls(urls);
     setActiveBillIndex(0);
   };
+
+  const handleCloseBill = () => {
+    setViewingBillUrls([]);
+    const target = billReturnFocusRef.current;
+    billReturnFocusRef.current = null;
+    if (target) {
+      requestAnimationFrame(() => target.focus());
+    }
+  };
+
+  useEffect(() => {
+    if (viewingBillUrls.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        handleCloseBill();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [viewingBillUrls.length]);
 
   // Check login session on mount (with Core IAM SSO fallback)
   useEffect(() => {
@@ -416,6 +440,7 @@ export function App() {
                 setSelectedTagId={setSelectedTagId}
                 isMobileOpen={isMobileSidebarOpen}
                 onCloseMobile={() => setIsMobileSidebarOpen(false)}
+                returnFocusRef={mobileMenuBtnRef}
                 isCollapsed={isSidebarCollapsed}
                 onToggleCollapse={toggleSidebarCollapse}
                 tagCounts={projectTxCounts}
@@ -424,23 +449,30 @@ export function App() {
               />
 
       {/* ================= 2. KHU VỰC NỘI DUNG CHÍNH (BÊN PHẢI) ================= */}
-      <div className={`flex-1 ${isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'} transition-all duration-300 flex flex-col min-w-0 max-w-full overflow-x-hidden min-h-screen`}>
+      <div className={`flex-1 ${isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'} lg:transition-[padding] lg:duration-300 flex flex-col min-w-0 max-w-full overflow-x-hidden min-h-screen`}>
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between shadow-xs">
-          <div className="flex items-center space-x-3">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3 shadow-xs">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
             {/* Nút Menu Hamburger cho Mobile */}
             <button
-              onClick={() => setIsMobileSidebarOpen(true)}
-              className="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg"
+              ref={mobileMenuBtnRef}
+              type="button"
+              onClick={() => setIsMobileSidebarOpen((prev) => !prev)}
+              aria-label={isMobileSidebarOpen ? 'Đóng menu' : 'Mở menu'}
+              aria-expanded={isMobileSidebarOpen}
+              className="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             {/* Nút Thu / Mở Drawer Sidebar trên Desktop */}
             <button
+              type="button"
               onClick={toggleSidebarCollapse}
-              title={isSidebarCollapsed ? "Mở rộng thanh bên (Sidebar)" : "Thu gọn thanh bên (Sidebar)"}
-              className="hidden lg:flex p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
+              aria-label={isSidebarCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
+              aria-expanded={!isSidebarCollapsed}
+              title={isSidebarCollapsed ? 'Mở rộng thanh bên (Sidebar)' : 'Thu gọn thanh bên (Sidebar)'}
+              className="hidden lg:flex p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
             >
               {isSidebarCollapsed ? (
                 <PanelLeft className="w-5 h-5 text-slate-700" />
@@ -453,25 +485,25 @@ export function App() {
             <div className="h-5 w-px bg-slate-200 hidden lg:block" />
 
             {/* Tiêu đề phân hệ / Màn hình làm việc hiện tại (Phương án 1: Bỏ trùng lặp HT FARM) */}
-            <div className="flex items-center space-x-1.5 font-bold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-200/80 shadow-2xs text-xs">
+            <div className="flex items-center gap-1.5 font-bold text-teal-800 bg-teal-50 px-2 sm:px-3 py-1.5 rounded-lg border border-teal-200/80 shadow-2xs text-xs min-w-0 max-w-full">
               {activeTab === 'journal' ? (
                 <>
                   <FileSpreadsheet className="w-4 h-4 shrink-0 text-teal-700" />
-                  <span className="hidden sm:inline">Sổ Kế Toán Thu Chi (Mẫu 06.1/BCTC)</span>
-                  <span className="inline sm:hidden">Sổ Thu Chi (06.1)</span>
+                  <span className="hidden sm:inline truncate">Sổ Kế Toán Thu Chi (Mẫu 06.1/BCTC)</span>
+                  <span className="inline sm:hidden truncate">Sổ Thu Chi</span>
                 </>
               ) : (
                 <>
                   <BarChart3 className="w-4 h-4 shrink-0 text-teal-700" />
-                  <span className="hidden sm:inline">Báo Cáo & Biểu Đồ FinTech</span>
-                  <span className="inline sm:hidden">Báo Cáo & Biểu Đồ</span>
+                  <span className="hidden sm:inline truncate">Báo Cáo & Biểu Đồ FinTech</span>
+                  <span className="inline sm:hidden truncate">Báo Cáo</span>
                 </>
               )}
             </div>
           </div>
 
           {/* Quick Header Right Actions: Quét Hóa Đơn AI và Thêm Giao Dịch */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {loading && (
               <span className="hidden md:flex items-center space-x-1.5 text-xs text-teal-700 font-bold">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -482,7 +514,8 @@ export function App() {
             <Button
               onClick={() => setIsAiModalOpen(true)}
               size="sm"
-              className="bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold flex items-center space-x-1 sm:space-x-1.5 shadow-[0_4px_14px_rgba(13,148,136,0.35)] hover:shadow-[0_6px_20px_rgba(13,148,136,0.45)] hover:-translate-y-0.5 transition-all px-3 sm:px-3.5 h-8 sm:h-9 text-xs rounded-xl"
+              aria-label="Quét Hóa Đơn AI"
+              className="bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold flex items-center gap-1 sm:gap-1.5 shadow-[0_4px_14px_rgba(13,148,136,0.35)] hover:shadow-[0_6px_20px_rgba(13,148,136,0.45)] hover:-translate-y-0.5 transition-all px-2.5 sm:px-3.5 h-8 sm:h-9 text-xs rounded-xl shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5 text-cyan-200 shrink-0" />
               <span className="hidden sm:inline">Quét Hóa Đơn AI</span>
@@ -492,11 +525,12 @@ export function App() {
             <Button
               variant="outline"
               size="sm"
+              aria-label="Thêm Giao Dịch"
               onClick={() => {
                 setEditingTransaction(null);
                 setIsManualModalOpen(true);
               }}
-              className="font-bold flex items-center space-x-1 border-slate-200/90 text-slate-700 hover:bg-slate-50 hover:text-slate-900 px-3 sm:px-3.5 h-8 sm:h-9 text-xs rounded-xl shadow-xs transition-all"
+              className="font-bold flex items-center gap-1 border-slate-200/90 text-slate-700 hover:bg-slate-50 hover:text-slate-900 px-2.5 sm:px-3.5 h-8 sm:h-9 text-xs rounded-xl shadow-xs transition-all shrink-0"
             >
               <Plus className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="hidden sm:inline">Thêm Giao Dịch</span>
@@ -800,9 +834,12 @@ export function App() {
       {viewingBillUrls.length > 0 && (
         <div
           className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-xs cursor-pointer animate-in fade-in duration-200"
-          onClick={() => setViewingBillUrls([])}
+          onClick={handleCloseBill}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Hồ sơ chứng từ và hóa đơn đối soát"
             className="relative max-w-4xl max-h-[92vh] bg-white p-3.5 rounded-2xl shadow-2xl flex flex-col items-center overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
@@ -817,7 +854,9 @@ export function App() {
                 )}
               </div>
               <button
-                onClick={() => setViewingBillUrls([])}
+                type="button"
+                aria-label="Đóng hộp thoại chứng từ"
+                onClick={handleCloseBill}
                 className="bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 rounded-full transition"
                 title="Đóng (Esc)"
               >
