@@ -276,12 +276,12 @@ export const ManualTransactionModal: React.FC<ManualTransactionModalProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="manual-tx-method" className="block font-semibold text-slate-700 mb-1">Kênh Thanh Toán</label>
+              <label id="manual-tx-method-label" htmlFor="manual-tx-method" className="block font-semibold text-slate-700 mb-1">Kênh Thanh Toán</label>
               <Select
                 value={paymentMethod}
                 onValueChange={(val) => setPaymentMethod(val as PaymentMethod)}
               >
-                <SelectTrigger id="manual-tx-method" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
+                <SelectTrigger id="manual-tx-method" aria-labelledby="manual-tx-method-label" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -344,12 +344,12 @@ export const ManualTransactionModal: React.FC<ManualTransactionModalProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="manual-tx-creator" className="block font-semibold text-slate-700 mb-1">Người Thực Hiện GD</label>
+              <label id="manual-tx-creator-label" htmlFor="manual-tx-creator" className="block font-semibold text-slate-700 mb-1">Người Thực Hiện GD</label>
               <Select
                 value={createdById || (users[0]?.id || '')}
                 onValueChange={(val) => setCreatedById(val)}
               >
-                <SelectTrigger id="manual-tx-creator" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
+                <SelectTrigger id="manual-tx-creator" aria-labelledby="manual-tx-creator-label" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
                   <SelectValue placeholder="Chọn người thực hiện" />
                 </SelectTrigger>
                 <SelectContent>
@@ -366,12 +366,12 @@ export const ManualTransactionModal: React.FC<ManualTransactionModalProps> = ({
           {/* Dự án & Danh mục */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="manual-tx-project" className="block font-semibold text-slate-700 mb-1">Dự Án / Phân Loại</label>
+              <label id="manual-tx-project-label" htmlFor="manual-tx-project" className="block font-semibold text-slate-700 mb-1">Dự Án / Phân Loại</label>
               <Select
                 value={projectTagId || 'ALL'}
                 onValueChange={(val) => setProjectTagId(val === 'ALL' ? '' : val)}
               >
-                <SelectTrigger id="manual-tx-project" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
+                <SelectTrigger id="manual-tx-project" aria-labelledby="manual-tx-project-label" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
                   <SelectValue placeholder="-- Thuộc chung HT Farm --" />
                 </SelectTrigger>
                 <SelectContent>
@@ -385,12 +385,12 @@ export const ManualTransactionModal: React.FC<ManualTransactionModalProps> = ({
               </Select>
             </div>
             <div>
-              <label htmlFor="manual-tx-category" className="block font-semibold text-slate-700 mb-1">Danh Mục Chi Tiêu</label>
+              <label id="manual-tx-category-label" htmlFor="manual-tx-category" className="block font-semibold text-slate-700 mb-1">Danh Mục Chi Tiêu</label>
               <Select
                 value={categoryId || 'ALL'}
                 onValueChange={(val) => setCategoryId(val === 'ALL' ? '' : val)}
               >
-                <SelectTrigger id="manual-tx-category" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
+                <SelectTrigger id="manual-tx-category" aria-labelledby="manual-tx-category-label" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
                   <SelectValue placeholder="-- Chọn danh mục --" />
                 </SelectTrigger>
                 <SelectContent>

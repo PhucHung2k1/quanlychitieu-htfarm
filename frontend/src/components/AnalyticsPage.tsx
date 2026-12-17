@@ -540,7 +540,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
             value={selectedMonth || 'ALL'}
             onValueChange={(val) => setSelectedMonth(val === 'ALL' ? '' : val)}
           >
-            <SelectTrigger className="w-[175px] sm:w-[185px] h-9 text-xs border-slate-200 shrink-0">
+            <SelectTrigger aria-label="Lọc báo cáo theo tháng" className="w-[175px] sm:w-[185px] h-9 text-xs border-slate-200 shrink-0">
               <Calendar className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0" />
               <SelectValue placeholder="Tất cả các tháng" />
             </SelectTrigger>
@@ -558,7 +558,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
             value={selectedYear || 'ALL'}
             onValueChange={(val) => setSelectedYear(val === 'ALL' ? '' : val)}
           >
-            <SelectTrigger className="w-[160px] sm:w-[170px] h-9 text-xs border-slate-200 shrink-0">
+            <SelectTrigger aria-label="Lọc báo cáo theo năm" className="w-[160px] sm:w-[170px] h-9 text-xs border-slate-200 shrink-0">
               <SelectValue placeholder="Tất cả các năm" />
             </SelectTrigger>
             <SelectContent>

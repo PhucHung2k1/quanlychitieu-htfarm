@@ -636,7 +636,7 @@ export function App() {
                           value={selectedMonth || 'ALL'}
                           onValueChange={(val) => setSelectedMonth(val === 'ALL' ? '' : val)}
                         >
-                          <SelectTrigger className="h-9 text-xs border-slate-200">
+                          <SelectTrigger aria-label="Lọc theo tháng" className="h-9 text-xs border-slate-200">
                             <SelectValue placeholder="Tất cả các tháng" />
                           </SelectTrigger>
                           <SelectContent>
@@ -654,7 +654,7 @@ export function App() {
                           value={selectedYear || 'ALL'}
                           onValueChange={(val) => setSelectedYear(val === 'ALL' ? '' : val)}
                         >
-                          <SelectTrigger className="h-9 text-xs border-slate-200">
+                          <SelectTrigger aria-label="Lọc theo năm" className="h-9 text-xs border-slate-200">
                             <SelectValue placeholder="Tất cả các năm" />
                           </SelectTrigger>
                           <SelectContent>
@@ -669,7 +669,7 @@ export function App() {
                           value={sortBy}
                           onValueChange={(val: any) => setSortBy(val)}
                         >
-                          <SelectTrigger className="h-9 text-xs border-slate-200">
+                          <SelectTrigger aria-label="Sắp xếp giao dịch" className="h-9 text-xs border-slate-200">
                             <SelectValue placeholder="Sắp xếp" />
                           </SelectTrigger>
                           <SelectContent>

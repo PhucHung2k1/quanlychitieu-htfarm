@@ -1008,7 +1008,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
       {/* THANH ĐIỀU HƯỚNG PHÂN TRANG */}
       <div className="px-5 py-3.5 bg-slate-50/50 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
         <div className="flex items-center space-x-2">
-          <span>Số hàng:</span>
+          <span id="tx-page-size-label">Số hàng:</span>
           <Select
             value={String(pageSize)}
             onValueChange={(val) => {
@@ -1016,7 +1016,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="w-[105px] h-8 text-xs font-semibold">
+            <SelectTrigger aria-labelledby="tx-page-size-label" aria-label="Số hàng mỗi trang" className="w-[105px] h-8 text-xs font-semibold">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

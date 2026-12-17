@@ -483,12 +483,12 @@ export const AiReceiptModal: React.FC<AiReceiptModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Kênh Thanh Toán</label>
+                      <label id="ai-tx-method-label" htmlFor="ai-tx-method" className="block font-semibold text-slate-700 mb-1">Kênh Thanh Toán</label>
                       <Select
                         value={paymentMethod}
                         onValueChange={(val) => setPaymentMethod(val as PaymentMethod)}
                       >
-                        <SelectTrigger className={`w-full h-10 rounded-lg text-xs font-semibold ${
+                        <SelectTrigger id="ai-tx-method" aria-labelledby="ai-tx-method-label" className={`w-full h-10 rounded-lg text-xs font-semibold ${
                           isFieldMissing('paymentMethod') ? 'border-amber-400 bg-amber-50/30 ring-1 ring-amber-400' : 'border-slate-300'
                         }`}>
                           <SelectValue />
@@ -549,12 +549,12 @@ export const AiReceiptModal: React.FC<AiReceiptModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Người Thực Hiện GD</label>
+                      <label id="ai-tx-creator-label" htmlFor="ai-tx-creator" className="block font-semibold text-slate-700 mb-1">Người Thực Hiện GD</label>
                       <Select
                         value={createdById || (users[0]?.id || '')}
                         onValueChange={(val) => setCreatedById(val)}
                       >
-                        <SelectTrigger className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
+                        <SelectTrigger id="ai-tx-creator" aria-labelledby="ai-tx-creator-label" className="w-full h-10 border-slate-300 rounded-lg text-xs font-semibold">
                           <SelectValue placeholder="Chọn người thực hiện" />
                         </SelectTrigger>
                         <SelectContent>
@@ -571,12 +571,12 @@ export const AiReceiptModal: React.FC<AiReceiptModalProps> = ({
                   {/* Dự Án / Ghi chú */}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Dự Án / Phân Loại</label>
+                      <label id="ai-tx-project-label" htmlFor="ai-tx-project" className="block font-semibold text-slate-700 mb-1">Dự Án / Phân Loại</label>
                       <Select
                         value={projectTagId || 'ALL'}
                         onValueChange={(val) => setProjectTagId(val === 'ALL' ? '' : val)}
                       >
-                        <SelectTrigger className={`w-full h-10 rounded-lg text-xs font-semibold ${
+                        <SelectTrigger id="ai-tx-project" aria-labelledby="ai-tx-project-label" className={`w-full h-10 rounded-lg text-xs font-semibold ${
                           isFieldMissing('suggestedProjectCode') ? 'border-amber-400 bg-amber-50/30 ring-1 ring-amber-400' : 'border-slate-300'
                         }`}>
                           <SelectValue placeholder="-- Thuộc chung HT Farm --" />
